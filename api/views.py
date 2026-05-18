@@ -7,6 +7,9 @@ from rest_framework import status
 from .serializers import RegisterSerializer
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
+from rest_framework import viewsets
+from .models import Transaction
+from .serializers import TransactionSerializer
 
 # authentication views
 class ProtectedView(APIView):
@@ -18,6 +21,17 @@ class ProtectedView(APIView):
                 "user": request.user.username
             }
         )
+
+class TransactionViewSet(viewsets.ModelViewSet):
+    serializer_class = TransactionSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Transaction.objects.filter(
+            user=self.request.user
+        )
+    def perform_create(self,serializer):
+        serializer.save(user=self.request.user)
     
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
